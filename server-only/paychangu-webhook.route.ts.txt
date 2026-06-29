@@ -1,0 +1,18 @@
+import { NextResponse } from "next/server";
+import { markPaid } from "@/lib/orders";
+
+// PayChangu (and mobile money) POST here when a payment completes. A confirmed
+// payment auto-flips the order to "paid" — no end-of-day chasing.
+export async function POST(req: Request) {
+  const secret = process.env.PAYCHANGU_WEBHOOK_SECRET;
+  if (!secret) {
+    return NextResponse.json({ status: "ignored", reason: "not configured" });
+  }
+  // TODO after signing: verify signature header against `secret`.
+  const event = await req.json().catch(() => null);
+  if (event?.status === "success" && event?.orderId) {
+    markPaid(event.orderId);
+    return NextResponse.json({ status: "ok" });
+  }
+  return NextResponse.json({ status: "ignored" });
+}

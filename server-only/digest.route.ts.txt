@@ -1,0 +1,15 @@
+import { NextResponse } from "next/server";
+import { buildDigest } from "@/lib/digest";
+
+// A scheduler hits this each evening; pipe the response to WhatsApp/email so
+// the chef gets one summary instead of chasing payments all day.
+export async function GET(req: Request) {
+  const secret = process.env.DIGEST_SECRET;
+  if (secret) {
+    const auth = req.headers.get("authorization");
+    if (auth !== `Bearer ${secret}`) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+  }
+  return NextResponse.json(buildDigest());
+}

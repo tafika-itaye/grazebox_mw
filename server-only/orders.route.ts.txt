@@ -1,0 +1,20 @@
+import { NextResponse } from "next/server";
+import { createOrder, listOrders } from "@/lib/orders";
+
+export async function GET() {
+  return NextResponse.json(listOrders());
+}
+
+export async function POST(req: Request) {
+  const body = await req.json();
+  const order = createOrder({
+    customerName: body.customerName ?? "",
+    phone: body.phone ?? "",
+    boxId: body.boxId ?? "",
+    addOns: body.addOns ?? [],
+    notes: body.notes ?? "",
+    totalMWK: body.totalMWK ?? 0,
+    channel: body.channel ?? "online",
+  });
+  return NextResponse.json(order, { status: 201 });
+}
